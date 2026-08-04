@@ -13,7 +13,6 @@
     .conexion{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.8rem;margin-bottom:12px}
     .online{background:#1b5e20;color:#a5d6a7}
     .offline{background:#b71c1c;color:#ffcdd2}
-    .acceso-denegado{background:#4a0000;color:#ff8a80;padding:20px;border-radius:12px;font-size:1.2rem;margin-bottom:20px}
     .seccion{background:#1a212c;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #2a3342}
     .etiqueta{color:#7a8ba8;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
     .valor{font-size:1.4rem;font-weight:500}
@@ -25,7 +24,6 @@
     .map-iframe{width:100%;height:100%;border:0}
     .footer{font-size:0.7rem;color:#5a6a7a;margin-top:20px}
     a{color:#0077ff;text-decoration:none}
-    #loading{color:#7a8ba8;font-size:1rem}
   </style>
 </head>
 <body>
@@ -33,55 +31,44 @@
   <h1>🌿 AtmosIntel</h1>
   <div class="subtitulo">Estación Meteorológica Inteligente</div>
   <div><span class="conexion" id="estadoConexion">🔴 Conectando...</span></div>
-  <div id="authStatus"></div>
-  <div id="loading">Verificando acceso...</div>
 
-  <!-- Todo el contenido se oculta hasta que se valide el token -->
-  <div id="dashboardContent" style="display:none;">
-    <div class="seccion">
-      <div class="etiqueta">🤖 CONSEJO IA</div>
-      <div id="consejo" class="valor">Esperando datos...</div>
-    </div>
-
-    <div class="seccion">
-      <div class="etiqueta">📡 SENSORES</div>
-      <div class="grid">
-        <div class="tarjeta"><div class="etiqueta">🌡️ Temp</div><div id="t" class="valor">--°C</div></div>
-        <div class="tarjeta"><div class="etiqueta">💧 Hum</div><div id="h" class="valor">--%</div></div>
-        <div class="tarjeta"><div class="etiqueta">🕒 Hora GPS</div><div id="gpsT" class="valor">--:--:--</div></div>
-        <div class="tarjeta"><div class="etiqueta">🛰️ Sat</div><div id="sat" class="valor">--</div></div>
-        <div class="tarjeta"><div class="etiqueta">🚀 Vel</div><div id="vel" class="valor">-- km/h</div></div>
-        <div class="tarjeta"><div class="etiqueta">📏 Alt</div><div id="alt" class="valor">-- m</div></div>
-      </div>
-      <div style="margin-top:12px;">
-        <div class="etiqueta">📍 COORDENADAS</div>
-        <div id="gpsLoc" class="valor" style="font-size:1.1rem;">Esperando...</div>
-        <a href="#" id="mapL" target="_blank">🗺️ Abrir en OpenStreetMap</a>
-      </div>
-      <div style="margin-top:12px;">
-        <div class="etiqueta">🏙️ UBICACIÓN</div>
-        <div id="ubicacionText" class="valor" style="font-size:1.1rem;">Obteniendo...</div>
-      </div>
-      <div class="map-container">
-        <iframe id="mapFrame" class="map-iframe" src="about:blank"></iframe>
-      </div>
-    </div>
-
-    <div style="font-size:0.9rem;">
-      📅 <span id="fecha">--/--/----</span> &nbsp; 🕒 <span id="hora">--:--</span>
-    </div>
-    <div class="footer">⚡ AtmosIntel Global · MQTT</div>
+  <div class="seccion">
+    <div class="etiqueta">🤖 CONSEJO IA</div>
+    <div id="consejo" class="valor">Esperando datos...</div>
   </div>
+
+  <div class="seccion">
+    <div class="etiqueta">📡 SENSORES</div>
+    <div class="grid">
+      <div class="tarjeta"><div class="etiqueta">🌡️ Temp</div><div id="t" class="valor">--°C</div></div>
+      <div class="tarjeta"><div class="etiqueta">💧 Hum</div><div id="h" class="valor">--%</div></div>
+      <div class="tarjeta"><div class="etiqueta">🕒 Hora GPS</div><div id="gpsT" class="valor">--:--:--</div></div>
+      <div class="tarjeta"><div class="etiqueta">🛰️ Sat</div><div id="sat" class="valor">--</div></div>
+      <div class="tarjeta"><div class="etiqueta">🚀 Vel</div><div id="vel" class="valor">-- km/h</div></div>
+      <div class="tarjeta"><div class="etiqueta">📏 Alt</div><div id="alt" class="valor">-- m</div></div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="etiqueta">📍 COORDENADAS</div>
+      <div id="gpsLoc" class="valor" style="font-size:1.1rem;">Esperando...</div>
+      <a href="#" id="mapL" target="_blank">🗺️ Abrir en OpenStreetMap</a>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="etiqueta">🏙️ UBICACIÓN</div>
+      <div id="ubicacionText" class="valor" style="font-size:1.1rem;">Obteniendo...</div>
+    </div>
+    <div class="map-container">
+      <iframe id="mapFrame" class="map-iframe" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <div style="font-size:0.9rem;">
+    📅 <span id="fecha">--/--/----</span> &nbsp; 🕒 <span id="hora">--:--</span>
+  </div>
+  <div class="footer">⚡ AtmosIntel Global · MQTT</div>
 </div>
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
-  // Obtener token de la URL
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlToken = urlParams.get('token');
-  let validTokens = [];
-  let tokenValid = false;
-
   const brokerUrl = "wss://6b30ff2a9be6462aba0d15d691002385.s1.eu.hivemq.cloud:8884/mqtt";
   const options = {
     username: "AtmosIntel",
@@ -103,43 +90,11 @@
     }
   }
 
-  function updateAuthUI() {
-    const authDiv = document.getElementById("authStatus");
-    const loading = document.getElementById("loading");
-    const content = document.getElementById("dashboardContent");
-    
-    if (!urlToken) {
-      authDiv.innerHTML = '<div class="acceso-denegado">🔒 Acceso restringido: falta token de autorización.</div>';
-      loading.style.display = 'none';
-      content.style.display = 'none';
-      return;
-    }
-
-    if (tokenValid) {
-      authDiv.innerHTML = '';
-      loading.style.display = 'none';
-      content.style.display = 'block';
-    } else if (validTokens.length > 0) {
-      // tokens recibidos pero el nuestro no está
-      authDiv.innerHTML = '<div class="acceso-denegado">⛔ Token inválido o expirado. Solicita un nuevo enlace con /web en Telegram.</div>';
-      loading.style.display = 'none';
-      content.style.display = 'none';
-    } else {
-      // aún no recibimos la lista de tokens
-      loading.textContent = 'Conectando y verificando acceso...';
-      loading.style.display = 'block';
-      content.style.display = 'none';
-    }
-  }
-
   client.on("connect", () => {
     console.log("Conectado al broker MQTT");
     setConnected(true);
     client.subscribe("atmosintel/datos", (err) => {
-      if (err) console.error("Error al suscribir datos:", err);
-    });
-    client.subscribe("atmosintel/tokens", (err) => {
-      if (err) console.error("Error al suscribir tokens:", err);
+      if (err) console.error("Error al suscribir:", err);
     });
   });
 
@@ -155,24 +110,9 @@
     if (topic === "atmosintel/datos") {
       try {
         const d = JSON.parse(message.toString());
-        // Solo actualizar si el token es válido
-        if (tokenValid) actualizarDatos(d);
+        actualizarDatos(d);
       } catch (e) {
-        console.error("Error parseando JSON datos", e);
-      }
-    } else if (topic === "atmosintel/tokens") {
-      try {
-        validTokens = JSON.parse(message.toString());
-        console.log("Tokens válidos recibidos:", validTokens);
-        // Verificar si nuestro token está en la lista
-        if (urlToken && validTokens.includes(urlToken)) {
-          tokenValid = true;
-        } else {
-          tokenValid = false;
-        }
-        updateAuthUI();
-      } catch (e) {
-        console.error("Error parseando JSON tokens", e);
+        console.error("Error parseando JSON", e);
       }
     }
   });
@@ -215,9 +155,6 @@
       ubicacionEl.style.color = "#7a8ba8";
     }
   }
-
-  // Inicializar UI
-  updateAuthUI();
 </script>
 </body>
 </html>
