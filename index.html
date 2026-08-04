@@ -14,7 +14,7 @@
   <div class="subtitulo">Estación Meteorológica Inteligente</div>
   <div><span class="conexion" id="estadoConexion">🔴 Conectando...</span></div>
 
-  <!-- Nombre del usuario (se guarda en el navegador) -->
+  <!-- Nombre del usuario -->
   <div style="text-align:center;margin-bottom:12px;width:100%">
     <span>Usuario: </span>
     <input id="nInput" type="text" value="Usuario" style="padding:6px 12px;border-radius:8px;border:1px solid #2a3342;background:#0f1620;color:#e0e4f0;text-align:center;width:200px">
@@ -89,37 +89,26 @@
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
-  // --- Configuración MQTT ---
   const brokerUrl = "wss://6b30ff2a9be6462aba0d15d691002385.s1.eu.hivemq.cloud:8884/mqtt";
   const options = {
     username: "AtmosIntel",
     password: "AtmosIntel2026",
     clientId: "web_" + Math.random().toString(16).substr(2, 8),
     clean: true,
-    reconnectPeriod: 5000,
-    connectTimeout: 10000
+    reconnectPeriod: 5000
   };
   const client = mqtt.connect(brokerUrl, options);
 
-  // --- Variables ---
   let vozGeneral = true, vozChat = true, datos = null;
   let autoAdvice = false, consejoActual = "", chatSpeaking = false;
   let nombre = localStorage.getItem('nombre') || 'Usuario';
   document.getElementById('nInput').value = nombre;
-  document.getElementById('chkVozGeneral').checked = true;
-  document.getElementById('chkVozChat').checked = true;
 
-  // --- Eventos MQTT ---
   client.on("connect", () => {
-    console.log("Conectado a MQTT (WebSocket)");
     document.getElementById("estadoConexion").textContent = "🟢 En vivo";
     document.getElementById("estadoConexion").className = "conexion online";
-    client.subscribe("atmosintel/datos", (err) => {
-      if (err) console.error("Error al suscribir a datos:", err);
-    });
-    client.subscribe("atmosintel/chat/res", (err) => {
-      if (err) console.error("Error al suscribir a chat/res:", err);
-    });
+    client.subscribe("atmosintel/datos");
+    client.subscribe("atmosintel/chat/res");
   });
 
   client.on("reconnect", () => {
@@ -132,24 +121,13 @@
     document.getElementById("estadoConexion").className = "conexion offline";
   });
 
-  client.on("offline", () => {
-    document.getElementById("estadoConexion").textContent = "⚫ Offline";
-    document.getElementById("estadoConexion").className = "conexion offline";
-  });
-
-  client.on("error", (err) => {
-    console.error("Error MQTT:", err);
-  });
-
   client.on("message", (topic, message) => {
     const str = message.toString();
     if (topic === "atmosintel/datos") {
       try {
         datos = JSON.parse(str);
         actualizarUI(datos);
-      } catch (e) {
-        console.error("JSON datos inválido", e);
-      }
+      } catch (e) { console.error("JSON inválido", e); }
     } else if (topic === "atmosintel/chat/res") {
       try {
         const res = JSON.parse(str);
@@ -159,28 +137,19 @@
           historial.scrollTop = historial.scrollHeight;
           if (vozChat) hablar(res.r, true);
         }
-      } catch (e) {
-        console.error("JSON chat inválido", e);
-      }
+      } catch (e) { console.error("JSON chat inválido", e); }
     }
   });
 
-  // --- Funciones de voz ---
   function hablar(texto, desdeChat = false) {
     if (!vozGeneral) return;
     if (!window.speechSynthesis) return;
-    if (desdeChat) {
-      window.speechSynthesis.cancel();
-      chatSpeaking = true;
-    } else {
-      if (chatSpeaking) return;
-    }
-    const utterance = new SpeechSynthesisUtterance(texto);
-    utterance.lang = 'es-ES';
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-    utterance.onend = () => { if (desdeChat) chatSpeaking = false; };
-    speechSynthesis.speak(utterance);
+    if (desdeChat) { window.speechSynthesis.cancel(); chatSpeaking = true; }
+    else { if (chatSpeaking) return; }
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'es-ES'; u.rate = 1.0; u.pitch = 1.0;
+    u.onend = () => { if (desdeChat) chatSpeaking = false; };
+    speechSynthesis.speak(u);
   }
 
   function hablarDato(tipo) {
@@ -191,7 +160,7 @@
       case 'hum': frase += `la humedad es ${datos.hum.toFixed(1)} por ciento.`; break;
       case 'gpshora': frase += `hora GPS: ${datos.gpsHora}`; break;
       case 'sat': frase += `satélites visibles: ${datos.sat}.`; break;
-      case 'vel': frase += `velocidad: ${datos.vel.toFixed(1)} kilómetros por hora.`; break;
+      case 'vel': frase += `velocidad: ${datos.vel.toFixed(1)} km/h.`; break;
       case 'alt': frase += `altitud: ${datos.alt.toFixed(1)} metros.`; break;
       case 'cal':
         const cal = datos.cal || '0';
@@ -204,7 +173,6 @@
     hablar(frase);
   }
 
-  // --- UI ---
   function guardarNombre() {
     const input = document.getElementById('nInput');
     nombre = input.value.trim() || 'Usuario';
@@ -214,9 +182,7 @@
 
   function toggleVozGeneral() { vozGeneral = document.getElementById('chkVozGeneral').checked; }
   function toggleVozChat() { vozChat = document.getElementById('chkVozChat').checked; }
-  function toggleAutoAdvice() {
-    autoAdvice = document.getElementById('chkAutoAdvice').checked;
-  }
+  function toggleAutoAdvice() { autoAdvice = document.getElementById('chkAutoAdvice').checked; }
 
   function enviarChat() {
     const input = document.getElementById('cInput');
@@ -225,7 +191,6 @@
     const historial = document.getElementById('historial');
     historial.innerHTML += `<div class="msg-u">🧑 ${nombre}: ${msg}</div>`;
     input.value = '';
-    historial.scrollTop = historial.scrollHeight;
     const payload = JSON.stringify({ msg: msg, nombre: nombre });
     client.publish("atmosintel/chat/req", payload);
   }
@@ -240,12 +205,10 @@
     document.getElementById('vel').textContent = (d.vel != null ? d.vel.toFixed(1) : '--') + ' km/h';
     document.getElementById('alt').textContent = (d.alt != null ? d.alt.toFixed(1) : '--') + ' m';
     document.getElementById('cal').textContent = (d.cal == '0' ? 'Sin Fix' : d.cal == '1' ? 'GPS' : d.cal == '2' ? 'DGPS' : d.cal || '--');
-
     const gpsLoc = document.getElementById('gpsLoc');
     const mapL = document.getElementById('mapL');
     const ubicacionEl = document.getElementById('ubicacionText');
     const mapFrame = document.getElementById('mapFrame');
-
     if (d.gpsFix) {
       gpsLoc.textContent = d.lat.toFixed(6) + ' / ' + d.lon.toFixed(6);
       gpsLoc.style.color = '#00d4ff';
@@ -254,30 +217,17 @@
       const bbox = (d.lon - 0.01) + ',' + (d.lat - 0.01) + ',' + (d.lon + 0.01) + ',' + (d.lat + 0.01);
       mapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${d.lat},${d.lon}`;
     } else {
-      gpsLoc.textContent = 'Sin señal GPS';
-      gpsLoc.style.color = '#d32f2f';
-      mapL.style.display = 'none';
-      mapFrame.src = 'about:blank';
+      gpsLoc.textContent = 'Sin señal GPS'; gpsLoc.style.color = '#d32f2f';
+      mapL.style.display = 'none'; mapFrame.src = 'about:blank';
     }
-
-    if (d.ubicacion && d.ubicacion.length > 5) {
-      ubicacionEl.textContent = d.ubicacion;
-      ubicacionEl.style.color = '#00d4ff';
-    } else {
-      ubicacionEl.textContent = 'Sin ubicación';
-      ubicacionEl.style.color = '#7a8ba8';
-    }
-
-    // Consejo automático con voz
+    if (d.ubicacion && d.ubicacion.length > 5) { ubicacionEl.textContent = d.ubicacion; ubicacionEl.style.color = '#00d4ff'; }
+    else { ubicacionEl.textContent = 'Sin ubicación'; ubicacionEl.style.color = '#7a8ba8'; }
     const nuevoConsejo = d.consejo || 'Esperando...';
     document.getElementById('consejo').textContent = nuevoConsejo;
     if (autoAdvice && nuevoConsejo !== consejoActual && !chatSpeaking) {
       consejoActual = nuevoConsejo;
       hablar(nuevoConsejo);
-    } else {
-      consejoActual = nuevoConsejo;
-    }
-
+    } else { consejoActual = nuevoConsejo; }
     actualizarTabla(d.registros || []);
   }
 
