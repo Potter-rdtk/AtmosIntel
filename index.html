@@ -295,8 +295,8 @@
 
   function borrarRegistro() {
     if (confirm('¿Borrar todo el registro?')) {
-      // Nota: esto solo borra la visualización local, no el ESP32
-      datos.registros = [];
+      // Nota: solo se borra la visualización local, no el ESP32
+      if (datos) datos.registros = [];
       actualizarTabla([]);
       alert('Registro visual borrado (el ESP32 conserva sus datos).');
     }
