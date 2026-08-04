@@ -14,7 +14,12 @@
   <div class="subtitulo">Estación Meteorológica Inteligente</div>
   <div><span class="conexion" id="estadoConexion">🔴 Conectando...</span></div>
 
-  <!-- Nombre de usuario (se guarda en localStorage) -->
+  <!-- Fecha y hora -->
+  <div style="text-align:center;margin-bottom:12px;width:100%">
+    <span id="fecha">--/--/----</span> <span style="margin-left:15px" id="hora">--:--</span>
+  </div>
+
+  <!-- Nombre de usuario (se guarda en el navegador) -->
   <div style="text-align:center;margin-bottom:12px;width:100%">
     <span>Usuario: </span>
     <input id="nInput" type="text" value="Usuario" style="padding:6px 12px;border-radius:8px;border:1px solid #2a3342;background:#0f1620;color:#e0e4f0;text-align:center;width:200px">
@@ -105,6 +110,9 @@
   let autoAdvice = false, consejoActual = "", chatSpeaking = false;
   let nombre = localStorage.getItem('nombre') || 'Usuario';
   document.getElementById('nInput').value = nombre;
+  document.getElementById('chkVozGeneral').checked = true;
+  document.getElementById('chkVozChat').checked = true;
+  document.getElementById('chkAutoAdvice').checked = false;
 
   // --- Conexión MQTT ---
   client.on("connect", () => {
@@ -204,6 +212,7 @@
   function toggleVozChat() { vozChat = document.getElementById('chkVozChat').checked; }
   function toggleAutoAdvice() {
     autoAdvice = document.getElementById('chkAutoAdvice').checked;
+    // No se envía al ESP32 (es solo local para la voz)
   }
 
   function enviarChat() {
@@ -220,8 +229,8 @@
   }
 
   function actualizarUI(d) {
-    document.getElementById('fecha') && (document.getElementById('fecha').textContent = d.fecha || '--/--/----');
-    document.getElementById('hora') && (document.getElementById('hora').textContent = d.hora || '--:--');
+    document.getElementById('fecha').textContent = d.fecha || '--/--/----';
+    document.getElementById('hora').textContent = d.hora || '--:--';
     document.getElementById('t').textContent = (d.temp != null ? d.temp.toFixed(1) : '--') + '°C';
     document.getElementById('h').textContent = (d.hum != null ? d.hum.toFixed(1) : '--') + '%';
     document.getElementById('gpsT').textContent = d.gpsHora || '--:--:--';
@@ -257,7 +266,7 @@
       ubicacionEl.style.color = '#7a8ba8';
     }
 
-    // Consejo IA (y voz automática si está activado)
+    // Consejo IA (voz automática si está activado el checkbox)
     const nuevoConsejo = d.consejo || 'Esperando...';
     document.getElementById('consejo').textContent = nuevoConsejo;
     if (autoAdvice && nuevoConsejo !== consejoActual && !chatSpeaking) {
@@ -295,7 +304,7 @@
 
   function borrarRegistro() {
     if (confirm('¿Borrar todo el registro?')) {
-      // Nota: solo se borra la visualización local, no el ESP32
+      // Solo se limpia la tabla visualmente, el ESP32 conserva sus datos
       if (datos) datos.registros = [];
       actualizarTabla([]);
       alert('Registro visual borrado (el ESP32 conserva sus datos).');
