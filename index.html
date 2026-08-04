@@ -14,12 +14,7 @@
   <div class="subtitulo">Estación Meteorológica Inteligente</div>
   <div><span class="conexion" id="estadoConexion">🔴 Conectando...</span></div>
 
-  <!-- Fecha y hora -->
-  <div style="text-align:center;margin-bottom:12px;width:100%">
-    <span id="fecha">--/--/----</span> <span style="margin-left:15px" id="hora">--:--</span>
-  </div>
-
-  <!-- Nombre de usuario (se guarda en el navegador) -->
+  <!-- Nombre del usuario (se guarda en el navegador) -->
   <div style="text-align:center;margin-bottom:12px;width:100%">
     <span>Usuario: </span>
     <input id="nInput" type="text" value="Usuario" style="padding:6px 12px;border-radius:8px;border:1px solid #2a3342;background:#0f1620;color:#e0e4f0;text-align:center;width:200px">
@@ -99,33 +94,52 @@
   const options = {
     username: "AtmosIntel",
     password: "AtmosIntel2026",
-    clientId: "dashboard_" + Math.random().toString(16).substr(2, 8),
+    clientId: "web_" + Math.random().toString(16).substr(2, 8),
     clean: true,
-    reconnectPeriod: 5000
+    reconnectPeriod: 5000,
+    connectTimeout: 10000
   };
   const client = mqtt.connect(brokerUrl, options);
 
-  // --- Variables globales ---
+  // --- Variables ---
   let vozGeneral = true, vozChat = true, datos = null;
   let autoAdvice = false, consejoActual = "", chatSpeaking = false;
   let nombre = localStorage.getItem('nombre') || 'Usuario';
   document.getElementById('nInput').value = nombre;
   document.getElementById('chkVozGeneral').checked = true;
   document.getElementById('chkVozChat').checked = true;
-  document.getElementById('chkAutoAdvice').checked = false;
 
-  // --- Conexión MQTT ---
+  // --- Eventos MQTT ---
   client.on("connect", () => {
-    console.log("Conectado al broker MQTT");
-    setConnected(true);
-    client.subscribe("atmosintel/datos");
-    client.subscribe("atmosintel/chat/res");
+    console.log("Conectado a MQTT (WebSocket)");
+    document.getElementById("estadoConexion").textContent = "🟢 En vivo";
+    document.getElementById("estadoConexion").className = "conexion online";
+    client.subscribe("atmosintel/datos", (err) => {
+      if (err) console.error("Error al suscribir a datos:", err);
+    });
+    client.subscribe("atmosintel/chat/res", (err) => {
+      if (err) console.error("Error al suscribir a chat/res:", err);
+    });
   });
 
-  client.on("reconnect", () => setConnected(false));
-  client.on("close", () => setConnected(false));
-  client.on("offline", () => setConnected(false));
-  client.on("error", (err) => { console.error("Error MQTT:", err); setConnected(false); });
+  client.on("reconnect", () => {
+    document.getElementById("estadoConexion").textContent = "🔄 Reconectando...";
+    document.getElementById("estadoConexion").className = "conexion offline";
+  });
+
+  client.on("close", () => {
+    document.getElementById("estadoConexion").textContent = "🔴 Desconectado";
+    document.getElementById("estadoConexion").className = "conexion offline";
+  });
+
+  client.on("offline", () => {
+    document.getElementById("estadoConexion").textContent = "⚫ Offline";
+    document.getElementById("estadoConexion").className = "conexion offline";
+  });
+
+  client.on("error", (err) => {
+    console.error("Error MQTT:", err);
+  });
 
   client.on("message", (topic, message) => {
     const str = message.toString();
@@ -133,7 +147,9 @@
       try {
         datos = JSON.parse(str);
         actualizarUI(datos);
-      } catch (e) { console.error("JSON datos inválido", e); }
+      } catch (e) {
+        console.error("JSON datos inválido", e);
+      }
     } else if (topic === "atmosintel/chat/res") {
       try {
         const res = JSON.parse(str);
@@ -141,27 +157,15 @@
           const historial = document.getElementById('historial');
           historial.innerHTML += `<div class="msg-a">🤖 AtmosIntel: ${res.r}</div>`;
           historial.scrollTop = historial.scrollHeight;
-          if (vozChat) {
-            const frase = nombre + ', ' + res.r;
-            hablar(frase, true);
-          }
+          if (vozChat) hablar(res.r, true);
         }
-      } catch (e) { console.error("JSON chat inválido", e); }
+      } catch (e) {
+        console.error("JSON chat inválido", e);
+      }
     }
   });
 
-  function setConnected(connected) {
-    const el = document.getElementById("estadoConexion");
-    if (connected) {
-      el.textContent = "🟢 En vivo";
-      el.className = "conexion online";
-    } else {
-      el.textContent = "🔴 Desconectado";
-      el.className = "conexion offline";
-    }
-  }
-
-  // --- Funciones de voz (Web Speech API) ---
+  // --- Funciones de voz ---
   function hablar(texto, desdeChat = false) {
     if (!vozGeneral) return;
     if (!window.speechSynthesis) return;
@@ -190,7 +194,7 @@
       case 'vel': frase += `velocidad: ${datos.vel.toFixed(1)} kilómetros por hora.`; break;
       case 'alt': frase += `altitud: ${datos.alt.toFixed(1)} metros.`; break;
       case 'cal':
-        let cal = datos.cal || '0';
+        const cal = datos.cal || '0';
         if (cal == '0') frase += 'sin fijación.';
         else if (cal == '1') frase += 'GPS normal.';
         else if (cal == '2') frase += 'DGPS, precisión mejorada.';
@@ -212,7 +216,6 @@
   function toggleVozChat() { vozChat = document.getElementById('chkVozChat').checked; }
   function toggleAutoAdvice() {
     autoAdvice = document.getElementById('chkAutoAdvice').checked;
-    // No se envía al ESP32 (es solo local para la voz)
   }
 
   function enviarChat() {
@@ -223,14 +226,13 @@
     historial.innerHTML += `<div class="msg-u">🧑 ${nombre}: ${msg}</div>`;
     input.value = '';
     historial.scrollTop = historial.scrollHeight;
-    // Publicar petición en MQTT
     const payload = JSON.stringify({ msg: msg, nombre: nombre });
     client.publish("atmosintel/chat/req", payload);
   }
 
   function actualizarUI(d) {
-    document.getElementById('fecha').textContent = d.fecha || '--/--/----';
-    document.getElementById('hora').textContent = d.hora || '--:--';
+    document.getElementById('fecha') && (document.getElementById('fecha').textContent = d.fecha || '--/--/----');
+    document.getElementById('hora') && (document.getElementById('hora').textContent = d.hora || '--:--');
     document.getElementById('t').textContent = (d.temp != null ? d.temp.toFixed(1) : '--') + '°C';
     document.getElementById('h').textContent = (d.hum != null ? d.hum.toFixed(1) : '--') + '%';
     document.getElementById('gpsT').textContent = d.gpsHora || '--:--:--';
@@ -266,7 +268,7 @@
       ubicacionEl.style.color = '#7a8ba8';
     }
 
-    // Consejo IA (voz automática si está activado el checkbox)
+    // Consejo automático con voz
     const nuevoConsejo = d.consejo || 'Esperando...';
     document.getElementById('consejo').textContent = nuevoConsejo;
     if (autoAdvice && nuevoConsejo !== consejoActual && !chatSpeaking) {
@@ -276,7 +278,6 @@
       consejoActual = nuevoConsejo;
     }
 
-    // Tabla de registros
     actualizarTabla(d.registros || []);
   }
 
@@ -304,7 +305,6 @@
 
   function borrarRegistro() {
     if (confirm('¿Borrar todo el registro?')) {
-      // Solo se limpia la tabla visualmente, el ESP32 conserva sus datos
       if (datos) datos.registros = [];
       actualizarTabla([]);
       alert('Registro visual borrado (el ESP32 conserva sus datos).');
