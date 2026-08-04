@@ -5,25 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AtmosIntel - Global</title>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0d14;color:#e0e4f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
-    .contenedor{max-width:900px;width:100%;background:#121820;border-radius:20px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.8);text-align:center}
-    h1{font-size:2rem;color:#00d4ff;margin-bottom:4px}
-    .subtitulo{color:#7a8ba8;margin-bottom:20px;font-size:0.9rem}
-    .conexion{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.8rem;margin-bottom:12px}
-    .online{background:#1b5e20;color:#a5d6a7}
-    .offline{background:#b71c1c;color:#ffcdd2}
-    .seccion{background:#1a212c;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #2a3342}
-    .etiqueta{color:#7a8ba8;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
-    .valor{font-size:1.4rem;font-weight:500}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:12px}
-    .tarjeta{background:#0f1620;border-radius:10px;padding:10px;border:1px solid #1f2a36}
-    .tarjeta .etiqueta{font-size:0.65rem}
-    .tarjeta .valor{font-size:1.2rem}
-    .map-container{width:100%;height:200px;margin-top:12px;border-radius:8px;overflow:hidden}
-    .map-iframe{width:100%;height:100%;border:0}
-    .footer{font-size:0.7rem;color:#5a6a7a;margin-top:20px}
-    a{color:#0077ff;text-decoration:none}
+    *{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0d14;color:#e0e4f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}.contenedor{max-width:900px;width:100%;background:#121820;border-radius:20px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center}h1{text-align:center;font-size:2rem;font-weight:600;color:#00d4ff;margin-bottom:4px}.subtitulo{text-align:center;font-size:0.9rem;color:#7a8ba8;margin-bottom:16px}.conexion{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.8rem;margin-bottom:12px}.online{background:#1b5e20;color:#a5d6a7}.offline{background:#b71c1c;color:#ffcdd2}.seccion{width:100%;background:#1a212c;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #2a3342}.etiqueta{color:#7a8ba8;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}.valor{font-size:1.4rem;font-weight:500;color:#e0e4f0}.btn{padding:8px 20px;border:none;border-radius:8px;font-weight:500;cursor:pointer;transition:0.15s;color:#fff;font-size:0.9rem;background:#2a3a4a}.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(0.95)}.btn-azul{background:#0077ff}.btn-rojo{background:#d32f2f}.btn-verde{background:#00a86b}.btn-exportar{background:#ff9800}.flex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;width:100%}.tarjeta{background:#0f1620;border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:0.15s;border:1px solid #1f2a36}.tarjeta:hover{background:#1a2632;border-color:#0077ff}.tarjeta .etiqueta{font-size:0.65rem}.tarjeta .valor{font-size:1.2rem}table{width:100%;border-collapse:collapse;font-size:0.8rem}th,td{padding:8px;border-bottom:1px solid #2a3342;text-align:center}th{color:#00d4ff;background:#121820}.chat textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #2a3342;background:#0f1620;color:#e0e4f0;resize:vertical;min-height:50px;font-size:0.9rem}.chat .btn{margin-top:6px}#historial{margin-top:8px;max-height:150px;overflow-y:auto;font-size:0.9rem;border-top:1px solid #2a3342;padding-top:8px;text-align:left;width:100%}.msg-u{color:#88ddff}.msg-a{color:#ffdd88}.footer{text-align:center;font-size:0.7rem;color:#5a6a7a;margin-top:16px;width:100%}a{color:#0077ff;text-decoration:none}a:hover{text-decoration:underline}.coord-box{margin-top:10px;text-align:center}.check-group{display:flex;gap:20px;justify-content:center;margin-top:8px;flex-wrap:wrap}.check-group label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem}.check-group input[type=checkbox]{accent-color:#0077ff;width:18px;height:18px;cursor:pointer}.consejo-area{min-height:45px;font-size:1.2rem;margin-bottom:8px}.map-container{width:100%;height:200px;margin-top:10px;border-radius:8px;overflow:hidden}.map-iframe{width:100%;height:100%;border:0}
   </style>
 </head>
 <body>
@@ -32,27 +14,54 @@
   <div class="subtitulo">Estación Meteorológica Inteligente</div>
   <div><span class="conexion" id="estadoConexion">🔴 Conectando...</span></div>
 
-  <div class="seccion">
-    <div class="etiqueta">🤖 CONSEJO IA</div>
-    <div id="consejo" class="valor">Esperando datos...</div>
+  <!-- Nombre de usuario (se guarda en localStorage) -->
+  <div style="text-align:center;margin-bottom:12px;width:100%">
+    <span>Usuario: </span>
+    <input id="nInput" type="text" value="Usuario" style="padding:6px 12px;border-radius:8px;border:1px solid #2a3342;background:#0f1620;color:#e0e4f0;text-align:center;width:200px">
+    <button onclick="guardarNombre()" class="btn btn-azul">Guardar</button>
   </div>
 
+  <!-- Consejo IA -->
+  <div class="seccion">
+    <div class="etiqueta">🤖 CONSEJO IA</div>
+    <div id="consejo" class="valor consejo-area">Esperando datos...</div>
+    <div class="check-group">
+      <label><input type="checkbox" id="chkVozGeneral" checked onchange="toggleVozGeneral()"> 🔊 Voz general</label>
+      <label><input type="checkbox" id="chkAutoAdvice" onchange="toggleAutoAdvice()"> 🔔 Activar consejos automáticos</label>
+    </div>
+  </div>
+
+  <!-- Chat con IA -->
+  <div class="seccion chat">
+    <div class="etiqueta">💬 Chat con IA</div>
+    <div class="flex" style="margin-bottom:8px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem">
+        <input type="checkbox" id="chkVozChat" checked onchange="toggleVozChat()"> 🔊 Voz chat
+      </label>
+    </div>
+    <textarea id="cInput" placeholder="Escribe tu pregunta..."></textarea>
+    <button class="btn btn-verde" onclick="enviarChat()" style="margin-top:6px">📤 Enviar</button>
+    <div id="historial"></div>
+  </div>
+
+  <!-- Sensores -->
   <div class="seccion">
     <div class="etiqueta">📡 SENSORES</div>
     <div class="grid">
-      <div class="tarjeta"><div class="etiqueta">🌡️ Temp</div><div id="t" class="valor">--°C</div></div>
-      <div class="tarjeta"><div class="etiqueta">💧 Hum</div><div id="h" class="valor">--%</div></div>
-      <div class="tarjeta"><div class="etiqueta">🕒 Hora GPS</div><div id="gpsT" class="valor">--:--:--</div></div>
-      <div class="tarjeta"><div class="etiqueta">🛰️ Sat</div><div id="sat" class="valor">--</div></div>
-      <div class="tarjeta"><div class="etiqueta">🚀 Vel</div><div id="vel" class="valor">-- km/h</div></div>
-      <div class="tarjeta"><div class="etiqueta">📏 Alt</div><div id="alt" class="valor">-- m</div></div>
+      <div class="tarjeta" onclick="hablarDato('temp')"><div class="etiqueta">🌡️ Temp</div><div id="t" class="valor">--°C</div></div>
+      <div class="tarjeta" onclick="hablarDato('hum')"><div class="etiqueta">💧 Hum</div><div id="h" class="valor">--%</div></div>
+      <div class="tarjeta" onclick="hablarDato('gpshora')"><div class="etiqueta">🕒 Hora GPS</div><div id="gpsT" class="valor">--:--:--</div></div>
+      <div class="tarjeta" onclick="hablarDato('sat')"><div class="etiqueta">🛰️ Sat</div><div id="sat" class="valor">--</div></div>
+      <div class="tarjeta" onclick="hablarDato('vel')"><div class="etiqueta">🚀 Vel</div><div id="vel" class="valor">-- km/h</div></div>
+      <div class="tarjeta" onclick="hablarDato('alt')"><div class="etiqueta">📏 Alt</div><div id="alt" class="valor">-- m</div></div>
+      <div class="tarjeta" onclick="hablarDato('cal')"><div class="etiqueta">📶 Cal</div><div id="cal" class="valor">--</div></div>
     </div>
-    <div style="margin-top:12px;">
+    <div class="coord-box">
       <div class="etiqueta">📍 COORDENADAS</div>
       <div id="gpsLoc" class="valor" style="font-size:1.1rem;">Esperando...</div>
-      <a href="#" id="mapL" target="_blank">🗺️ Abrir en OpenStreetMap</a>
+      <a href="#" id="mapL" target="_blank" style="font-size:0.9rem">🗺️ Abrir en OpenStreetMap</a>
     </div>
-    <div style="margin-top:12px;">
+    <div class="coord-box" style="margin-top:12px">
       <div class="etiqueta">🏙️ UBICACIÓN</div>
       <div id="ubicacionText" class="valor" style="font-size:1.1rem;">Obteniendo...</div>
     </div>
@@ -61,14 +70,26 @@
     </div>
   </div>
 
-  <div style="font-size:0.9rem;">
-    📅 <span id="fecha">--/--/----</span> &nbsp; 🕒 <span id="hora">--:--</span>
+  <!-- Registro -->
+  <div class="seccion">
+    <div class="flex" style="justify-content:space-between;align-items:center">
+      <span class="etiqueta">📊 REGISTRO (cada 1 min)</span>
+      <div>
+        <button class="btn btn-exportar" onclick="exportarCSV()">📥 Exportar CSV</button>
+        <button class="btn btn-rojo" onclick="borrarRegistro()">🗑️ Borrar todo</button>
+      </div>
+    </div>
+    <div style="max-height:300px;overflow-y:auto;width:100%;margin-top:8px">
+      <table><thead><tr><th>Fecha</th><th>Hora</th><th>Temp</th><th>Hum</th><th>Lat</th><th>Lon</th><th>Alt</th></tr></thead><tbody id="tablaReg"></tbody></table>
+    </div>
   </div>
+
   <div class="footer">⚡ AtmosIntel Global · MQTT</div>
 </div>
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
+  // --- Configuración MQTT ---
   const brokerUrl = "wss://6b30ff2a9be6462aba0d15d691002385.s1.eu.hivemq.cloud:8884/mqtt";
   const options = {
     username: "AtmosIntel",
@@ -78,6 +99,48 @@
     reconnectPeriod: 5000
   };
   const client = mqtt.connect(brokerUrl, options);
+
+  // --- Variables globales ---
+  let vozGeneral = true, vozChat = true, datos = null;
+  let autoAdvice = false, consejoActual = "", chatSpeaking = false;
+  let nombre = localStorage.getItem('nombre') || 'Usuario';
+  document.getElementById('nInput').value = nombre;
+
+  // --- Conexión MQTT ---
+  client.on("connect", () => {
+    console.log("Conectado al broker MQTT");
+    setConnected(true);
+    client.subscribe("atmosintel/datos");
+    client.subscribe("atmosintel/chat/res");
+  });
+
+  client.on("reconnect", () => setConnected(false));
+  client.on("close", () => setConnected(false));
+  client.on("offline", () => setConnected(false));
+  client.on("error", (err) => { console.error("Error MQTT:", err); setConnected(false); });
+
+  client.on("message", (topic, message) => {
+    const str = message.toString();
+    if (topic === "atmosintel/datos") {
+      try {
+        datos = JSON.parse(str);
+        actualizarUI(datos);
+      } catch (e) { console.error("JSON datos inválido", e); }
+    } else if (topic === "atmosintel/chat/res") {
+      try {
+        const res = JSON.parse(str);
+        if (res.r) {
+          const historial = document.getElementById('historial');
+          historial.innerHTML += `<div class="msg-a">🤖 AtmosIntel: ${res.r}</div>`;
+          historial.scrollTop = historial.scrollHeight;
+          if (vozChat) {
+            const frase = nombre + ', ' + res.r;
+            hablar(frase, true);
+          }
+        }
+      } catch (e) { console.error("JSON chat inválido", e); }
+    }
+  });
 
   function setConnected(connected) {
     const el = document.getElementById("estadoConexion");
@@ -90,69 +153,152 @@
     }
   }
 
-  client.on("connect", () => {
-    console.log("Conectado al broker MQTT");
-    setConnected(true);
-    client.subscribe("atmosintel/datos", (err) => {
-      if (err) console.error("Error al suscribir:", err);
-    });
-  });
-
-  client.on("reconnect", () => setConnected(false));
-  client.on("close", () => setConnected(false));
-  client.on("offline", () => setConnected(false));
-  client.on("error", (err) => {
-    console.error("Error MQTT:", err);
-    setConnected(false);
-  });
-
-  client.on("message", (topic, message) => {
-    if (topic === "atmosintel/datos") {
-      try {
-        const d = JSON.parse(message.toString());
-        actualizarDatos(d);
-      } catch (e) {
-        console.error("Error parseando JSON", e);
-      }
+  // --- Funciones de voz (Web Speech API) ---
+  function hablar(texto, desdeChat = false) {
+    if (!vozGeneral) return;
+    if (!window.speechSynthesis) return;
+    if (desdeChat) {
+      window.speechSynthesis.cancel();
+      chatSpeaking = true;
+    } else {
+      if (chatSpeaking) return;
     }
-  });
+    const utterance = new SpeechSynthesisUtterance(texto);
+    utterance.lang = 'es-ES';
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+    utterance.onend = () => { if (desdeChat) chatSpeaking = false; };
+    speechSynthesis.speak(utterance);
+  }
 
-  function actualizarDatos(d) {
-    document.getElementById("fecha").textContent = d.fecha || "--/--/----";
-    document.getElementById("hora").textContent = d.hora || "--:--";
-    document.getElementById("t").textContent = (d.temp != null ? d.temp.toFixed(1) : "--") + "°C";
-    document.getElementById("h").textContent = (d.hum != null ? d.hum.toFixed(1) : "--") + "%";
-    document.getElementById("gpsT").textContent = d.gpsHora || "--:--:--";
-    document.getElementById("sat").textContent = (d.sat != null ? d.sat : "--") + " sat";
-    document.getElementById("vel").textContent = (d.vel != null ? d.vel.toFixed(1) : "--") + " km/h";
-    document.getElementById("alt").textContent = (d.alt != null ? d.alt.toFixed(1) : "--") + " m";
-    document.getElementById("consejo").textContent = d.consejo || "Esperando...";
+  function hablarDato(tipo) {
+    if (!datos) return;
+    let frase = nombre + ', ';
+    switch (tipo) {
+      case 'temp': frase += `la temperatura es ${datos.temp.toFixed(1)} grados.`; break;
+      case 'hum': frase += `la humedad es ${datos.hum.toFixed(1)} por ciento.`; break;
+      case 'gpshora': frase += `hora GPS: ${datos.gpsHora}`; break;
+      case 'sat': frase += `satélites visibles: ${datos.sat}.`; break;
+      case 'vel': frase += `velocidad: ${datos.vel.toFixed(1)} kilómetros por hora.`; break;
+      case 'alt': frase += `altitud: ${datos.alt.toFixed(1)} metros.`; break;
+      case 'cal':
+        let cal = datos.cal || '0';
+        if (cal == '0') frase += 'sin fijación.';
+        else if (cal == '1') frase += 'GPS normal.';
+        else if (cal == '2') frase += 'DGPS, precisión mejorada.';
+        else frase += 'calidad ' + cal;
+        break;
+    }
+    hablar(frase);
+  }
 
-    const gpsLoc = document.getElementById("gpsLoc");
-    const mapL = document.getElementById("mapL");
-    const ubicacionEl = document.getElementById("ubicacionText");
-    const mapFrame = document.getElementById("mapFrame");
+  // --- UI ---
+  function guardarNombre() {
+    const input = document.getElementById('nInput');
+    nombre = input.value.trim() || 'Usuario';
+    localStorage.setItem('nombre', nombre);
+    alert('Nombre guardado: ' + nombre);
+  }
+
+  function toggleVozGeneral() { vozGeneral = document.getElementById('chkVozGeneral').checked; }
+  function toggleVozChat() { vozChat = document.getElementById('chkVozChat').checked; }
+  function toggleAutoAdvice() {
+    autoAdvice = document.getElementById('chkAutoAdvice').checked;
+  }
+
+  function enviarChat() {
+    const input = document.getElementById('cInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const historial = document.getElementById('historial');
+    historial.innerHTML += `<div class="msg-u">🧑 ${nombre}: ${msg}</div>`;
+    input.value = '';
+    historial.scrollTop = historial.scrollHeight;
+    // Publicar petición en MQTT
+    const payload = JSON.stringify({ msg: msg, nombre: nombre });
+    client.publish("atmosintel/chat/req", payload);
+  }
+
+  function actualizarUI(d) {
+    document.getElementById('fecha') && (document.getElementById('fecha').textContent = d.fecha || '--/--/----');
+    document.getElementById('hora') && (document.getElementById('hora').textContent = d.hora || '--:--');
+    document.getElementById('t').textContent = (d.temp != null ? d.temp.toFixed(1) : '--') + '°C';
+    document.getElementById('h').textContent = (d.hum != null ? d.hum.toFixed(1) : '--') + '%';
+    document.getElementById('gpsT').textContent = d.gpsHora || '--:--:--';
+    document.getElementById('sat').textContent = (d.sat != null ? d.sat : '--') + ' sat';
+    document.getElementById('vel').textContent = (d.vel != null ? d.vel.toFixed(1) : '--') + ' km/h';
+    document.getElementById('alt').textContent = (d.alt != null ? d.alt.toFixed(1) : '--') + ' m';
+    document.getElementById('cal').textContent = (d.cal == '0' ? 'Sin Fix' : d.cal == '1' ? 'GPS' : d.cal == '2' ? 'DGPS' : d.cal || '--');
+
+    const gpsLoc = document.getElementById('gpsLoc');
+    const mapL = document.getElementById('mapL');
+    const ubicacionEl = document.getElementById('ubicacionText');
+    const mapFrame = document.getElementById('mapFrame');
 
     if (d.gpsFix) {
-      gpsLoc.textContent = d.lat.toFixed(6) + " / " + d.lon.toFixed(6);
-      gpsLoc.style.color = "#00d4ff";
+      gpsLoc.textContent = d.lat.toFixed(6) + ' / ' + d.lon.toFixed(6);
+      gpsLoc.style.color = '#00d4ff';
       mapL.href = `https://www.openstreetmap.org/?mlat=${d.lat}&mlon=${d.lon}#map=15/${d.lat}/${d.lon}`;
-      mapL.style.display = "inline";
-      const bbox = (d.lon - 0.01) + "," + (d.lat - 0.01) + "," + (d.lon + 0.01) + "," + (d.lat + 0.01);
+      mapL.style.display = 'inline';
+      const bbox = (d.lon - 0.01) + ',' + (d.lat - 0.01) + ',' + (d.lon + 0.01) + ',' + (d.lat + 0.01);
       mapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${d.lat},${d.lon}`;
     } else {
-      gpsLoc.textContent = "Sin señal GPS";
-      gpsLoc.style.color = "#d32f2f";
-      mapL.style.display = "none";
-      mapFrame.src = "about:blank";
+      gpsLoc.textContent = 'Sin señal GPS';
+      gpsLoc.style.color = '#d32f2f';
+      mapL.style.display = 'none';
+      mapFrame.src = 'about:blank';
     }
 
     if (d.ubicacion && d.ubicacion.length > 5) {
       ubicacionEl.textContent = d.ubicacion;
-      ubicacionEl.style.color = "#00d4ff";
+      ubicacionEl.style.color = '#00d4ff';
     } else {
-      ubicacionEl.textContent = "Sin ubicación";
-      ubicacionEl.style.color = "#7a8ba8";
+      ubicacionEl.textContent = 'Sin ubicación';
+      ubicacionEl.style.color = '#7a8ba8';
+    }
+
+    // Consejo IA (y voz automática si está activado)
+    const nuevoConsejo = d.consejo || 'Esperando...';
+    document.getElementById('consejo').textContent = nuevoConsejo;
+    if (autoAdvice && nuevoConsejo !== consejoActual && !chatSpeaking) {
+      consejoActual = nuevoConsejo;
+      hablar(nuevoConsejo);
+    } else {
+      consejoActual = nuevoConsejo;
+    }
+
+    // Tabla de registros
+    actualizarTabla(d.registros || []);
+  }
+
+  function actualizarTabla(regs) {
+    const tb = document.getElementById('tablaReg');
+    let h = '';
+    regs.forEach(i => {
+      h += `<tr><td>${i.fecha}</td><td>${i.hora}</td><td>${i.t.toFixed(1)}</td><td>${i.h.toFixed(1)}</td><td>${i.la.toFixed(6)}</td><td>${i.lo.toFixed(6)}</td><td>${i.al.toFixed(1)}</td></tr>`;
+    });
+    tb.innerHTML = h || '<tr><td colspan="7">Sin datos</td></tr>';
+  }
+
+  function exportarCSV() {
+    if (!datos || !datos.registros) return;
+    let csv = 'Fecha,Hora,Temperatura,Humedad,Latitud,Longitud,Altitud\n';
+    datos.registros.forEach(i => {
+      csv += `${i.fecha},${i.hora},${i.t.toFixed(1)},${i.h.toFixed(1)},${i.la.toFixed(6)},${i.lo.toFixed(6)},${i.al.toFixed(1)}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'atmosintel_log.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function borrarRegistro() {
+    if (confirm('¿Borrar todo el registro?')) {
+      // Nota: esto solo borra la visualización local, no el ESP32
+      datos.registros = [];
+      actualizarTabla([]);
+      alert('Registro visual borrado (el ESP32 conserva sus datos).');
     }
   }
 </script>
