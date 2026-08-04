@@ -68,7 +68,7 @@
 
   <div class="seccion">
     <div class="flex" style="justify-content:space-between;align-items:center">
-      <span class="etiqueta">📊 REGISTRO (últimos 50 datos)</span>
+      <span class="etiqueta">📊 REGISTRO (últimos 50)</span>
       <div>
         <button class="btn btn-exportar" onclick="exportarCSV()">📥 Exportar CSV</button>
         <button class="btn btn-rojo" onclick="borrarRegistro()">🗑️ Borrar todo</button>
@@ -84,6 +84,10 @@
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
+  // ----- CONFIGURACIÓN DE VOZ (cambia el nombre aquí) -----
+  const VOZ_DESEADA = "Google español";   // pon aquí el nombre exacto de la voz que quieras
+  // ---------------------------------------------------------
+
   const brokerUrl = "wss://6b30ff2a9be6462aba0d15d691002385.s1.eu.hivemq.cloud:8884/mqtt";
   const options = {
     username: "AtmosIntel",
@@ -97,8 +101,6 @@
   let datos = {}, info = {}, vozGeneral = true, vozChat = true, chatSpeaking = false, autoAdvice = false, consejoActual = "";
   let nombre = localStorage.getItem('nombre') || 'Usuario';
   document.getElementById('nInput').value = nombre;
-
-  // Registro local (almacena los últimos 50 registros)
   let registroLocal = [];
 
   client.on("connect", () => {
@@ -113,7 +115,6 @@
     document.getElementById("estadoConexion").textContent = "🔄 Reconectando...";
     document.getElementById("estadoConexion").className = "conexion offline";
   });
-
   client.on("close", () => {
     document.getElementById("estadoConexion").textContent = "🔴 Desconectado";
     document.getElementById("estadoConexion").className = "conexion offline";
@@ -124,25 +125,12 @@
     if (topic === "atmosintel/datos") {
       try {
         datos = JSON.parse(str);
-        // Agregar al registro local
-        const nuevoReg = {
-          fecha: datos.fecha || '--/--/----',
-          hora: datos.hora || '--:--',
-          temp: datos.temp,
-          hum: datos.hum,
-          lat: datos.lat,
-          lon: datos.lon,
-          alt: datos.alt
-        };
-        registroLocal.push(nuevoReg);
-        if (registroLocal.length > 50) registroLocal.shift(); // mantener solo 50
+        registroLocal.push({fecha: datos.fecha, hora: datos.hora, temp: datos.temp, hum: datos.hum, lat: datos.lat, lon: datos.lon, alt: datos.alt});
+        if (registroLocal.length > 50) registroLocal.shift();
         actualizarUI();
       } catch (e) { console.error("JSON datos inválido", e); }
     } else if (topic === "atmosintel/info") {
-      try {
-        info = JSON.parse(str);
-        actualizarUI();
-      } catch (e) { console.error("JSON info inválido", e); }
+      try { info = JSON.parse(str); actualizarUI(); } catch (e) { console.error("JSON info inválido", e); }
     } else if (topic === "atmosintel/chat/res") {
       try {
         const res = JSON.parse(str);
@@ -159,9 +147,36 @@
     if (!window.speechSynthesis) return;
     if (desdeChat) { window.speechSynthesis.cancel(); chatSpeaking = true; }
     else { if (chatSpeaking) return; }
-    const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = 1.0; u.pitch = 1.0;
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'es-ES';
+    u.rate = 1.0;
+    u.pitch = 1.0;
+
+    // Intentar usar la voz deseada
+    let voices = speechSynthesis.getVoices();
+    if (voices.length === 0) {
+      speechSynthesis.onvoiceschanged = () => {
+        voices = speechSynthesis.getVoices();
+        asignarVoz(u, voices);
+        speechSynthesis.speak(u);
+      };
+      return;
+    }
+    asignarVoz(u, voices);
     u.onend = () => { if (desdeChat) chatSpeaking = false; };
     speechSynthesis.speak(u);
+  }
+
+  function asignarVoz(utterance, voices) {
+    // Busca la voz exacta por nombre
+    let voz = voices.find(v => v.name === VOZ_DESEADA);
+    if (voz) {
+      utterance.voice = voz;
+      return;
+    }
+    // Si no existe, usa la primera voz en español que encuentre
+    voz = voices.find(v => v.lang.startsWith('es'));
+    if (voz) utterance.voice = voz;
   }
 
   function hablarDato(tipo) {
@@ -199,19 +214,15 @@
 
   function actualizarUI() {
     if (!datos.temp) return;
-
-    // Sensores
     document.getElementById('t').textContent = datos.temp.toFixed(1) + '°C';
     document.getElementById('h').textContent = datos.hum.toFixed(1) + '%';
     document.getElementById('gpsT').textContent = datos.gpsHora || '--:--:--';
     document.getElementById('sat').textContent = (datos.sat || '0') + ' sat';
     document.getElementById('vel').textContent = (datos.vel || 0).toFixed(1) + ' km/h';
     document.getElementById('alt').textContent = (datos.alt || 0).toFixed(1) + ' m';
-
     document.getElementById('fecha') && (document.getElementById('fecha').textContent = datos.fecha || '--/--/----');
     document.getElementById('hora') && (document.getElementById('hora').textContent = datos.hora || '--:--');
 
-    // GPS y mapa
     const gpsLoc = document.getElementById('gpsLoc');
     const mapL = document.getElementById('mapL');
     const mapFrame = document.getElementById('mapFrame');
@@ -227,12 +238,9 @@
       mapL.style.display = 'none'; mapFrame.src = 'about:blank';
     }
 
-    // Ubicación (viene de info, si no hay, mostramos la de datos)
-    const ubicacion = info.ubicacion || datos.ubicacion || 'Sin ubicación';
-    document.getElementById('ubicacionText').textContent = ubicacion;
-    document.getElementById('ubicacionText').style.color = (ubicacion !== 'Sin ubicación') ? '#00d4ff' : '#7a8ba8';
+    document.getElementById('ubicacionText').textContent = info.ubicacion || datos.ubicacion || 'Sin ubicación';
+    document.getElementById('ubicacionText').style.color = (info.ubicacion || datos.ubicacion) ? '#00d4ff' : '#7a8ba8';
 
-    // Consejo IA (ahora viene en datos)
     const consejo = datos.consejo || 'Esperando...';
     document.getElementById('consejo').textContent = consejo;
     if (autoAdvice && consejo !== consejoActual && !chatSpeaking) {
@@ -242,7 +250,6 @@
       consejoActual = consejo;
     }
 
-    // Tabla de registro (desde el array local)
     actualizarTabla(registroLocal);
   }
 
@@ -269,10 +276,9 @@
   }
 
   function borrarRegistro() {
-    if (confirm('¿Borrar los últimos 50 registros locales?')) {
+    if (confirm('¿Borrar el registro local?')) {
       registroLocal = [];
       actualizarTabla([]);
-      alert('Registro local borrado.');
     }
   }
 </script>
